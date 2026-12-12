@@ -1,0 +1,29 @@
+{
+  "rules": {
+    "adminConfig": {
+      "adminUid": {
+        ".read": true,
+        ".write": false
+      }
+    },
+    "voice_admin": {
+      "config": {
+        ".read": true,
+        ".write": "auth != null && auth.uid === root.child('adminConfig/adminUid').val()"
+      }
+    },
+    "voice_presets": {
+      ".read": true,
+      "$preset": {
+        ".write": "auth != null && auth.uid === root.child('adminConfig/adminUid').val()"
+      }
+    },
+    "voice_jobs": {
+      ".read": "auth != null && auth.uid === root.child('adminConfig/adminUid').val()",
+      "$jobId": {
+        ".read": "auth != null && (auth.uid === root.child('adminConfig/adminUid').val() || data.child('uid').val() === auth.uid)",
+        ".write": "auth != null && ((!data.exists() && newData.child('uid').val() === auth.uid) || (data.child('uid').val() === auth.uid && newData.child('uid').val() === auth.uid))"
+      }
+    }
+  }
+}

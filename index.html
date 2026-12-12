@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="theme-color" content="#090d1b">
+<title>Voxora AI — Voice Studio</title>
+<script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-database-compat.js"></script>
+<style>
+:root{--bg:#090d1b;--panel:#111a2e;--panel2:#17233b;--line:#263653;--blue:#55c7ff;--violet:#9b8cff;--txt:#f4f7ff;--muted:#9baac4;--green:#4adea5}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% -10%,#20365c 0,transparent 42%),var(--bg);color:var(--txt);font:15px system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+header{height:70px;border-bottom:1px solid #ffffff12;display:flex;align-items:center;justify-content:space-between;padding:0 max(18px,calc((100% - 1100px)/2));position:sticky;top:0;background:#090d1beF;backdrop-filter:blur(16px);z-index:5}
+.brand{display:flex;align-items:center;gap:11px;font-size:19px;font-weight:800;letter-spacing:.2px}.logo{width:38px;height:38px;border-radius:13px;background:linear-gradient(135deg,var(--blue),var(--violet));display:grid;place-items:center;color:#081323;font-size:19px}.tag{font-size:11px;color:#b6c9e8;border:1px solid #405477;padding:5px 9px;border-radius:30px}
+main{max-width:1000px;margin:34px auto;padding:0 18px 60px}.hero{text-align:center;margin:35px 0 28px}.eyebrow{color:var(--blue);font-size:12px;font-weight:800;letter-spacing:2px;text-transform:uppercase}.hero h1{font-size:clamp(30px,6vw,48px);line-height:1.1;margin:10px 0}.hero p{color:var(--muted);margin:0}
+.tabs{display:flex;gap:8px;background:#0e1729;padding:6px;border:1px solid var(--line);border-radius:15px;width:max-content;margin:0 auto 22px}.tab{border:0;background:transparent;color:var(--muted);padding:11px 20px;border-radius:10px;font-weight:700;cursor:pointer}.tab.active{background:linear-gradient(110deg,#2b8dc6,#7666db);color:white}
+.card{background:linear-gradient(145deg,#121d33,#10182a);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:0 18px 50px #0003}.cardhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px}.card h2{font-size:18px;margin:0}.sub{color:var(--muted);font-size:13px;margin-top:5px}
+textarea{width:100%;min-height:190px;resize:vertical;background:#0a1222;border:1px solid #30415f;border-radius:14px;padding:16px;color:var(--txt);font:15px/1.6 inherit;outline:none}textarea:focus,select:focus,input:focus{border-color:var(--blue)}
+.counter{font-size:12px;color:var(--muted);text-align:right;margin-top:7px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}.field label{display:block;color:#c3d0e5;font-size:12px;font-weight:700;margin:0 0 7px}.field select,.field input{width:100%;background:#0a1222;border:1px solid #30415f;border-radius:11px;padding:12px;color:white;outline:none}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.btn{border:0;border-radius:12px;padding:12px 18px;font-weight:800;cursor:pointer;color:#07111f;background:linear-gradient(110deg,var(--blue),#8e8bff)}.btn.secondary{background:#1d2b45;color:#dce8ff;border:1px solid #344968}.btn:disabled{opacity:.45;cursor:not-allowed}.status{color:var(--muted);font-size:13px;margin-top:14px;min-height:20px}.wave{height:46px;display:flex;align-items:center;justify-content:center;gap:4px;margin:18px auto 0}.wave i{display:block;width:4px;height:9px;border-radius:5px;background:var(--blue);opacity:.6}.wave.playing i{animation:pulse .65s ease-in-out infinite alternate}.wave i:nth-child(3n){animation-delay:.2s}.wave i:nth-child(2n){animation-delay:.4s}@keyframes pulse{to{height:36px;opacity:1}}
+.hidden{display:none!important}.notice{background:#182b3c;border:1px solid #31536a;color:#b9dff2;padding:12px 14px;border-radius:12px;font-size:12px;line-height:1.5;margin-top:17px}.footer{text-align:center;color:#73839e;font-size:12px;margin:25px 0}.mic{font-size:42px;text-align:center;margin:14px}.result{min-height:160px;background:#0a1222;border:1px solid #30415f;border-radius:14px;padding:16px;color:#eaf2ff;line-height:1.6;white-space:pre-wrap}.small{font-size:12px;color:var(--muted)}
+@media(max-width:650px){main{margin:18px auto}.hero{margin:27px 0 22px}.grid{grid-template-columns:1fr 1fr}.card{padding:16px}.tab{padding:10px 14px}.cardhead{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body>
+<header><div class="brand"><div class="logo">♫</div><span>Voxora <span style="color:var(--blue)">AI</span></span></div><div style="display:flex;gap:8px;align-items:center"><a class="tag" href="admin.html" style="text-decoration:none">ADMIN</a><button class="btn secondary hidden" id="signOutBtn" style="padding:7px 10px" onclick="fbAuth.signOut()">Sign out</button></div></header>
+<main>
+<section class="card" id="authBox" style="margin-bottom:16px"><div class="cardhead"><div><h2>Account / Sync</h2><div class="sub">Sign in to save your voice generation history across devices.</div></div></div><div class="grid"><div class="field"><label>EMAIL</label><input id="authEmail" type="email" placeholder="you@example.com"></div><div class="field"><label>PASSWORD</label><input id="authPassword" type="password" placeholder="At least 6 characters"></div></div><div class="actions"><button class="btn" id="signInBtn">Sign In</button><button class="btn secondary" id="signUpBtn">Create Account</button></div><div class="status" id="authStatus"></div></section>
+<div class="notice hidden" id="adminAnnouncement"></div><div class="small" id="accountStatus" style="margin:0 0 12px">Checking account…</div>
+<section class="hero"><div class="eyebrow">Create • Listen • Speak</div><h1>Your words, brought to life.</h1><p>Create voiceovers with quick presets for Reels, Shorts, stories, gaming and more.</p></section>
+<div class="tabs"><button class="tab active" id="ttsTab">Text to Voice</button><button class="tab" id="sttTab">Voice to Text</button></div>
+<section class="card" id="ttsPanel">
+<div class="cardhead"><div><h2>Text to Speech</h2><div class="sub">Type or paste your script and listen with a voice available on your device.</div></div><span class="tag">TTS</span></div>
+<textarea id="script" maxlength="12000" placeholder="Type your story, video script, announcement or any text here..."></textarea><div class="counter"><span id="count">0</span> / 12,000 characters</div>
+<div class="grid">
+<div class="field"><label for="language">LANGUAGE</label><select id="language"><option value="hi-IN">Hindi (India)</option><option value="en-IN">English (India)</option><option value="en-US">English (US)</option><option value="bn-IN">Bengali</option><option value="ta-IN">Tamil</option><option value="te-IN">Telugu</option><option value="mr-IN">Marathi</option><option value="ur-IN">Urdu</option></select></div>
+<div class="field"><label for="voice">DEVICE VOICE</label><select id="voice"><option value="">Default device voice</option></select></div>
+<div class="field"><label for="engine">VOICE ENGINE</label><select id="engine"><option value="device">Free device voice</option><option value="adam">ElevenLabs Adam (AI)</option></select></div>
+<div class="field"><label for="rate">SPEED <span id="rateVal">1.0×</span></label><input id="rate" type="range" min=".6" max="1.5" step=".1" value="1"></div>
+<div class="field"><label for="pitch">PITCH <span id="pitchVal">1.0</span></label><input id="pitch" type="range" min=".6" max="1.5" step=".1" value="1"></div>
+<div class="field"><label for="style">READING STYLE</label><select id="style"><option value="normal">Natural</option><option value="slow">Calm / Slow</option><option value="energetic">Energetic</option></select></div>
+<div class="field"><label for="preset">TRENDING VOICE PRESET</label><select id="preset"><option value="custom">Custom settings</option><option value="viral">🔥 Viral Reels / Shorts</option><option value="deep">🎙️ Deep Story Narrator</option><option value="story">📖 Calm Storyteller</option><option value="female">✨ Soft & Sweet Narration</option><option value="hype">⚡ Gaming / Hype Voice</option><option value="news">📰 News / Professional</option><option value="robot">🤖 Robot / Sci‑Fi</option><option value="cute">🧸 Cute / Playful</option></select></div>
+<div class="field"><label for="volume">VOLUME <span id="volumeVal">100%</span></label><input id="volume" type="range" min="0" max="1" step=".1" value="1"></div>
+</div>
+<div class="actions"><button class="btn" id="speak">▶ Generate & Play</button><button class="btn secondary" id="adamGenerate">✦ Generate Adam MP3</button><button class="btn secondary" id="pause">Ⅱ Pause</button><button class="btn secondary" id="stop">■ Stop</button><button class="btn secondary" id="downloadText">↓ Download Text</button></div>
+<div class="wave" id="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<div class="status" id="ttsStatus" role="status">Ready. Choose a language and press Generate & Play.</div><audio id="adamAudio" controls class="hidden" style="width:100%;margin-top:12px"></audio>
+<div class="notice">Device presets use your browser voice. ElevenLabs Adam uses the connected cloud API and requires your own API key on the server. Never paste your API key into this page. Adam availability depends on your ElevenLabs account; older Default voices are being retired.</div>
+</section>
+<section class="card hidden" id="sttPanel">
+<div class="cardhead"><div><h2>Speech to Text</h2><div class="sub">Speak into your microphone and see the recognized words.</div></div><span class="tag">STT</span></div>
+<div class="mic">🎙️</div><div class="field"><label for="sttLanguage">RECOGNITION LANGUAGE</label><select id="sttLanguage"><option value="hi-IN">Hindi (India)</option><option value="en-IN">English (India)</option><option value="en-US">English (US)</option><option value="bn-IN">Bengali</option><option value="ta-IN">Tamil</option></select></div>
+<div class="actions"><button class="btn" id="startMic">● Start Listening</button><button class="btn secondary" id="stopMic">■ Stop</button><button class="btn secondary" id="copyText">Copy Text</button><button class="btn secondary" id="saveTranscript">↓ Download TXT</button></div>
+<div class="small" style="margin:18px 0 8px">TRANSCRIPTION</div><div class="result" id="transcript" aria-live="polite">Your recognized speech will appear here…</div><div class="status" id="sttStatus">Microphone is off.</div>
+<div class="notice">Speech recognition support varies by browser. It may require internet access and microphone permission. Use HTTPS or localhost.</div>
+</section>
+<div class="footer">Voxora AI Voice Studio · Runs in your browser</div>
+</main>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyCQisUP24clHZklt9zQVr2vr6wzgygadQ0",
+  authDomain: "ttqsg-f428f.firebaseapp.com",
+  databaseURL: "https://ttqsg-f428f-default-rtdb.firebaseio.com",
+  projectId: "ttqsg-f428f",
+  storageBucket: "ttqsg-f428f.firebasestorage.app",
+  messagingSenderId: "647648015913",
+  appId: "1:647648015913:web:dd5b32284076628b5c8e38",
+  measurementId: "G-J137YX6Z2L"
+};
+if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+const fbAuth=firebase.auth(), fbDb=firebase.database();
+let voxoraUser=null, voxoraConfig={enabled:true,adamEnabled:true,maxChars:12000,announcement:""};
+fbAuth.onAuthStateChanged(async u=>{voxoraUser=u;const el=document.getElementById('accountStatus');if(el)el.textContent=u?('Signed in: '+(u.email||u.uid)):'Guest mode — sign in to sync history';const box=document.getElementById('authBox');if(box)box.classList.toggle('hidden',!!u);const sign=document.getElementById('signOutBtn');if(sign)sign.classList.toggle('hidden',!u);try{const snap=await fbDb.ref('voice_admin/config').once('value');if(snap.exists()){voxoraConfig={...voxoraConfig,...snap.val()};applyRemoteConfig()}else{loadCloudPresets()}}catch(e){console.warn('Voice config unavailable',e.message);loadCloudPresets()}});
+function applyRemoteConfig(){const e=document.getElementById('engine');if(e){const adam=e.querySelector('option[value="adam"]');if(adam)adam.disabled=!voxoraConfig.adamEnabled;const device=e.querySelector('option[value="device"]');if(device)device.disabled=voxoraConfig.deviceEnabled===false;}const a=document.getElementById('adminAnnouncement');if(a){a.textContent=voxoraConfig.announcement||'';a.classList.toggle('hidden',!voxoraConfig.announcement)}const t=document.getElementById('script');if(t)t.maxLength=Math.min(12000,Number(voxoraConfig.maxChars)||12000);const disabled=voxoraConfig.enabled===false;['speak','adamGenerate','startMic'].forEach(id=>{const b=document.getElementById(id);if(b)b.disabled=disabled});if(disabled)document.getElementById('ttsStatus').textContent='This app is temporarily disabled by the administrator.';const stt=document.getElementById('sttTab');if(stt)stt.disabled=voxoraConfig.sttEnabled===false;loadCloudPresets();}
+async function loadCloudPresets(){try{const snap=await fbDb.ref('voice_presets').once('value');const sel=document.getElementById('preset');snap.forEach(d=>{if(!sel.querySelector('option[value="'+d.key+'"]')){const x=d.val(),o=document.createElement('option');o.value=d.key;o.textContent=x.name||d.key;sel.appendChild(o)}})}catch(e){console.warn('Cloud presets unavailable',e.message)}}
+async function saveVoiceHistory(engine,text,status){if(!voxoraUser)return;try{await fbDb.ref('voice_jobs').push({uid:voxoraUser.uid,email:voxoraUser.email||'',engine,text:text.slice(0,500),status,createdAt:firebase.database.ServerValue.TIMESTAMP})}catch(e){console.warn('History not saved',e.message)}}
+
+const $=id=>document.getElementById(id);
+const synth=window.speechSynthesis;
+$('signInBtn').onclick=async()=>{try{await fbAuth.signInWithEmailAndPassword($('authEmail').value.trim(),$('authPassword').value);$('authStatus').textContent='Signed in.'}catch(e){$('authStatus').textContent=e.message}};
+$('signUpBtn').onclick=async()=>{try{await fbAuth.createUserWithEmailAndPassword($('authEmail').value.trim(),$('authPassword').value);$('authStatus').textContent='Account created.'}catch(e){$('authStatus').textContent=e.message}};
+let voices=[];
+function loadVoices(){voices=synth?synth.getVoices():[];const lang=$('language').value;const sel=$('voice');const old=sel.value;sel.innerHTML='<option value="">Default device voice</option>';voices.filter(v=>v.lang.toLowerCase().startsWith(lang.slice(0,2).toLowerCase())).forEach((v,i)=>{const o=document.createElement('option');o.value=String(voices.indexOf(v));o.textContent=v.name+' ('+v.lang+')';sel.appendChild(o)});if(old)sel.value=old}
+if(synth){loadVoices();synth.onvoiceschanged=loadVoices}
+$('language').addEventListener('change',loadVoices);
+$('script').addEventListener('input',()=>$('count').textContent=$('script').value.length);
+$('rate').oninput=()=>$('rateVal').textContent=Number($('rate').value).toFixed(1)+'×';
+$('pitch').oninput=()=>$('pitchVal').textContent=Number($('pitch').value).toFixed(1);
+$('volume').oninput=()=>$('volumeVal').textContent=Math.round($('volume').value*100)+'%';
+const presetSettings={viral:{rate:1.18,pitch:1.12,style:'energetic',note:'Fast, bright short-video narration'},deep:{rate:.82,pitch:.72,style:'slow',note:'Lower-pitched, measured narration'},story:{rate:.88,pitch:.96,style:'slow',note:'Gentle, calm storytelling'},female:{rate:1.02,pitch:1.28,style:'normal',note:'Higher, softer narration'},hype:{rate:1.28,pitch:1.18,style:'energetic',note:'Fast gaming / energetic delivery'},news:{rate:1.02,pitch:.94,style:'normal',note:'Steady professional delivery'},robot:{rate:1,pitch:.65,style:'normal',note:'Lower, synthetic-sounding delivery'},cute:{rate:1.12,pitch:1.42,style:'energetic',note:'Playful, higher-pitched delivery'}};
+$('preset').addEventListener('change',async()=>{let p=presetSettings[$('preset').value];if(!p&&voxoraUser){try{const d=await fbDb.ref('voice_presets/'+$('preset').value).once('value');if(d.exists())p=d.val()}catch(e){}}if(!p)return;$('rate').value=p.rate;$('pitch').value=p.pitch;$('style').value=p.style;$('rateVal').textContent=p.rate.toFixed(1)+'×';$('pitchVal').textContent=p.pitch.toFixed(1);$('ttsStatus').textContent=p.note+'. Choose a device voice, then press Generate & Play.'});
+function say(){const text=$('script').value.trim();if(!text){$('ttsStatus').textContent='Please type some text first.';return}if(!synth){$('ttsStatus').textContent='Speech synthesis is not supported in this browser.';return}synth.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=$('language').value;const idx=$('voice').value;if(idx!==''&&voices[Number(idx)])u.voice=voices[Number(idx)];let rate=Number($('rate').value),pitch=Number($('pitch').value);if($('style').value==='slow')rate=Math.min(rate,.8);if($('style').value==='energetic'){rate=Math.max(rate,1.15);pitch=Math.min(1.5,pitch+.15)}u.rate=rate;u.pitch=pitch;u.volume=Number($('volume').value);u.onstart=()=>{$('ttsStatus').textContent='Playing your speech…';$('wave').classList.add('playing')};u.onend=()=>{$('ttsStatus').textContent='Playback finished.';$('wave').classList.remove('playing');saveVoiceHistory('device',text,'played')};u.onerror=e=>{$('ttsStatus').textContent='Could not play speech: '+e.error;$('wave').classList.remove('playing')};synth.speak(u)}
+$('speak').onclick=()=>{if($('engine').value==='adam'){generateAdam();}else{say()}};
+$('adamGenerate').onclick=generateAdam;
+async function generateAdam(){
+ const text=$('script').value.trim();
+ if(!text){$('ttsStatus').textContent='Please type some text first.';return}
+ $('ttsStatus').textContent='Generating with ElevenLabs Adam…';$('adamGenerate').disabled=true;
+ try{
+  const response=await fetch('/api/tts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text,voice:'adam',language:$('language').value})});
+  if(!response.ok){let msg='Cloud voice request failed.';try{const data=await response.json();msg=data.error||msg}catch{}throw new Error(msg)}
+  const blob=await response.blob();const url=URL.createObjectURL(blob);const audio=$('adamAudio');if(audio.dataset.url)URL.revokeObjectURL(audio.dataset.url);audio.dataset.url=url;audio.src=url;audio.classList.remove('hidden');await audio.play();$('ttsStatus').textContent='Adam AI voice generated. You can play or download the MP3.';saveVoiceHistory('adam',text,'generated');
+  let old=$('adamDownload');if(old)old.remove();const a=document.createElement('a');a.id='adamDownload';a.className='btn secondary';a.textContent='↓ Download Adam MP3';a.href=url;a.download='voxora-adam.mp3';$('adamGenerate').after(a);
+ }catch(e){$('ttsStatus').textContent=e.message+' Set ELEVENLABS_API_KEY on the server and run npm start.'}
+ finally{$('adamGenerate').disabled=false}
+}
+$('pause').onclick=()=>{if(!synth)return;if(synth.paused){synth.resume();$('ttsStatus').textContent='Resumed.'}else if(synth.speaking){synth.pause();$('ttsStatus').textContent='Paused.'}};
+$('stop').onclick=()=>{if(synth)synth.cancel();$('wave').classList.remove('playing');$('ttsStatus').textContent='Stopped.'};
+function download(name,content,type='text/plain'){const a=document.createElement('a');const url=URL.createObjectURL(new Blob([content],{type}));a.href=url;a.download=name;a.click();URL.revokeObjectURL(url)}
+$('downloadText').onclick=()=>{if(!$('script').value.trim())return;$('downloadText').blur();download('voxora-script.txt',$('script').value)};
+$('ttsTab').onclick=()=>{ $('ttsTab').classList.add('active');$('sttTab').classList.remove('active');$('ttsPanel').classList.remove('hidden');$('sttPanel').classList.add('hidden')};
+$('sttTab').onclick=()=>{ $('sttTab').classList.add('active');$('ttsTab').classList.remove('active');$('sttPanel').classList.remove('hidden');$('ttsPanel').classList.add('hidden')};
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let recognition=null;
+if(SR){recognition=new SR();recognition.continuous=true;recognition.interimResults=true;recognition.onresult=e=>{let final='';let interim='';for(let i=e.resultIndex;i<e.results.length;i++){if(e.results[i].isFinal)final+=e.results[i][0].transcript+' ';else interim+=e.results[i][0].transcript}const prev=$('transcript').dataset.final||'';if(final){$('transcript').dataset.final=prev+final}$('transcript').textContent=($('transcript').dataset.final||'')+interim};recognition.onerror=e=>$('sttStatus').textContent='Recognition error: '+e.error;recognition.onend=()=>{$('sttStatus').textContent='Listening stopped.'}}
+$('startMic').onclick=()=>{if(!recognition){$('sttStatus').textContent='Speech recognition is not supported here. Try Chrome.';return}recognition.lang=$('sttLanguage').value;recognition.start();$('sttStatus').textContent='Listening… Please speak.'};
+$('stopMic').onclick=()=>{if(recognition)recognition.stop()};
+$('copyText').onclick=async()=>{try{await navigator.clipboard.writeText($('transcript').textContent);$('sttStatus').textContent='Copied.'}catch(e){$('sttStatus').textContent='Copy not available; select the text manually.'}};
+$('saveTranscript').onclick=()=>download('voxora-transcript.txt',$('transcript').textContent);
+</script>
+</body></html>

@@ -1,0 +1,24 @@
+{
+  "database_type": "Firebase Realtime Database",
+  "firebase_project_id": "ttqsg-f428f",
+  "database_url": "https://ttqsg-f428f-default-rtdb.firebaseio.com",
+  "rules_file": "database.rules.json",
+  "admin_uid_path": "/adminConfig/adminUid",
+  "admin_uid_setup": "Create an admin account in Firebase Authentication > Email/Password. Copy its UID. In Realtime Database, create /adminConfig/adminUid with that UID as a string before publishing rules.",
+  "data_paths": {
+    "voice_admin/config": "App controls and announcement; public read, admin write",
+    "voice_presets": "Voice preset definitions; public read, admin write",
+    "voice_jobs": "Generation metadata; each user can create/read own records, admin can read all"
+  },
+  "deployment_steps": [
+    "Keep the firebaseConfig block in user.html, index.html and admin.html exactly as it was in the uploaded app. It points to project ttqsg-f428f.",
+    "Enable Email/Password under Firebase Authentication.",
+    "Create your admin account and copy its Firebase Auth UID.",
+    "Create /adminConfig/adminUid in Realtime Database with the admin UID as a string.",
+    "Publish database.rules.json in Realtime Database > Rules.",
+    "Set ELEVENLABS_API_KEY as a server environment variable; do not put the ElevenLabs key in HTML.",
+    "Run npm install (not required for the built-in Node server) and npm start on Node.js 18+.",
+    "Open / for the user voice studio and /admin.html for the admin panel."
+  ],
+  "important": "This package now uses Realtime Database, not Cloud Firestore. Existing tournament data nodes are not deleted, but these rules focus permissions on Voxora voice paths."
+}

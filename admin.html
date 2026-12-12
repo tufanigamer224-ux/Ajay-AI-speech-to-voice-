@@ -1,0 +1,123 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d1b"><title>Voxora AI — Admin</title><script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-database-compat.js"></script><style>
+:root{--bg:#090d1b;--card:#121d33;--line:#2a3b59;--blue:#55c7ff;--txt:#f4f7ff;--muted:#9baac4;--green:#4adea5;--red:#ff7185}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:14px system-ui}header{padding:16px 5%;border-bottom:1px solid #ffffff18;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:#090d1bf2}a{color:var(--blue)}main{max-width:1100px;margin:26px auto;padding:0 16px}.brand{font-size:20px;font-weight:800}.muted,.hint{color:var(--muted)}.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin:14px 0}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field label{display:block;color:#b8c9e2;font-size:12px;margin:0 0 6px}.field input,.field textarea,.field select{width:100%;background:#0a1222;color:white;border:1px solid #344968;border-radius:10px;padding:11px}.field textarea{min-height:75px}.btn{border:0;border-radius:10px;padding:11px 15px;font-weight:750;background:linear-gradient(110deg,#55c7ff,#9b8cff);color:#07111f;cursor:pointer}.btn.secondary{background:#1d2b45;color:#e5efff;border:1px solid #344968}.btn.danger{background:#572432;color:#ffdce2}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}.hidden{display:none!important}.tabs{display:flex;gap:8px;flex-wrap:wrap}.tab{background:#1d2b45;color:white;border:1px solid var(--line);border-radius:10px;padding:10px 14px;cursor:pointer}.tab.active{background:#17618a}.stat{font-size:26px;font-weight:800;color:var(--blue)}table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:left;padding:10px;border-bottom:1px solid #ffffff16;vertical-align:top}th{color:#9dcde5}.status{min-height:20px;color:var(--green);margin-top:10px}.pill{border:1px solid #45617e;border-radius:30px;padding:4px 8px;color:#b9dff2;font-size:11px}@media(max-width:650px){.grid{grid-template-columns:1fr}.card{padding:14px}table{display:block;overflow:auto;white-space:nowrap}}
+</style></head><body><header><div class="brand">♫ Voxora <span style="color:var(--blue)">AI</span> <span class="pill">ADMIN PANEL</span></div><div class="actions" style="margin:0"><a href="user.html">Open App</a><button class="btn secondary hidden" id="logout">Sign Out</button></div></header><main>
+<section class="card" id="login"><h2>Admin Sign In</h2><p class="muted">Use the pre-created Firebase Authentication admin account. Admin access is also checked by Firestore Security Rules.</p><div class="grid"><div class="field"><label>ADMIN EMAIL</label><input id="email" type="email"></div><div class="field"><label>PASSWORD</label><input id="password" type="password"></div></div><div class="actions"><button class="btn" id="loginBtn">Sign In</button></div><div class="status" id="loginStatus"></div></section>
+<div id="panel" class="hidden"><section class="card"><div class="grid"><div><div class="muted">Voice jobs recorded</div><div class="stat" id="jobCount">—</div></div><div><div class="muted">Signed in admin</div><div id="adminEmail" style="font-weight:700;margin-top:8px"></div></div></div></section>
+<div class="tabs"><button class="tab active" data-tab="settings">App Settings</button><button class="tab" data-tab="presets">Voice Presets</button><button class="tab" data-tab="history">Generation History</button><button class="tab" data-tab="notice">Announcement</button></div>
+<section class="card page" id="settings"><h2>App & Voice Controls</h2><p class="hint">These settings are read by the user app. They do not store the ElevenLabs API key.</p><div class="grid"><div class="field"><label>APP DISPLAY NAME</label><input id="appName" value="Voxora AI"></div><div class="field"><label>MAX TEXT CHARACTERS (max 12,000)</label><input id="maxChars" type="number" min="500" max="12000" value="12000"></div></div><div class="grid" style="margin-top:12px"><label><input type="checkbox" id="appEnabled" checked> Enable app</label><label><input type="checkbox" id="adamEnabled" checked> Enable ElevenLabs Adam option</label><label><input type="checkbox" id="deviceEnabled" checked> Enable free device voice</label><label><input type="checkbox" id="sttEnabled" checked> Enable Speech to Text tab</label></div><div class="actions"><button class="btn" id="saveSettings">Save Settings</button></div><div class="status" id="settingsStatus"></div></section>
+<section class="card page hidden" id="presets"><h2>Manage Voice Presets</h2><div class="grid"><div class="field"><label>PRESET KEY (e.g. viral)</label><input id="presetKey" placeholder="viral"></div><div class="field"><label>DISPLAY NAME</label><input id="presetName" placeholder="Viral Reels Voice"></div><div class="field"><label>SPEED (0.6–1.5)</label><input id="presetRate" type="number" min="0.6" max="1.5" step="0.05" value="1.1"></div><div class="field"><label>PITCH (0.6–1.5)</label><input id="presetPitch" type="number" min="0.6" max="1.5" step="0.05" value="1"></div><div class="field"><label>STYLE</label><select id="presetStyle"><option>normal</option><option>slow</option><option>energetic</option></select></div><div class="field"><label>DESCRIPTION</label><input id="presetNote" placeholder="Short voice style description"></div></div><div class="actions"><button class="btn" id="savePreset">Save / Update Preset</button></div><div class="status" id="presetStatus"></div><div style="overflow:auto;margin-top:14px"><table><thead><tr><th>Key</th><th>Name</th><th>Speed</th><th>Pitch</th><th>Style</th><th>Action</th></tr></thead><tbody id="presetRows"></tbody></table></div></section>
+<section class="card page hidden" id="history"><h2>Recent Voice Generation History</h2><p class="hint">Only metadata and a short text preview are stored. Audio files are not uploaded to Firestore.</p><div style="overflow:auto"><table><thead><tr><th>Date</th><th>User</th><th>Engine</th><th>Text preview</th><th>Status</th></tr></thead><tbody id="historyRows"></tbody></table></div><div class="actions"><button class="btn secondary" id="refreshHistory">Refresh</button></div></section>
+<section class="card page hidden" id="notice"><h2>Global Announcement</h2><div class="field"><label>MESSAGE SHOWN IN USER APP</label><textarea id="announcement" placeholder="Maintenance, feature update, etc."></textarea></div><div class="actions"><button class="btn" id="saveNotice">Publish Announcement</button><button class="btn secondary" id="clearNotice">Clear</button></div><div class="status" id="noticeStatus"></div></section></div>
+</main><script>
+const firebaseConfig = {
+  apiKey: "AIzaSyCQisUP24clHZklt9zQVr2vr6wzgygadQ0",
+  authDomain: "ttqsg-f428f.firebaseapp.com",
+  databaseURL: "https://ttqsg-f428f-default-rtdb.firebaseio.com",
+  projectId: "ttqsg-f428f",
+  storageBucket: "ttqsg-f428f.firebasestorage.app",
+  messagingSenderId: "647648015913",
+  appId: "1:647648015913:web:dd5b32284076628b5c8e38",
+  measurementId: "G-J137YX6Z2L"
+};
+if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+const auth=firebase.auth(), db=firebase.database();
+
+const MASTER_ADMIN_UID='SET_ADMIN_UID_IN_DATABASE_adminConfig_adminUid';
+const $=id=>document.getElementById(id);
+function msg(id,t){$(id).textContent=t}
+function safe(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+let isAdmin=false;
+auth.onAuthStateChanged(async u=>{
+  if(u){
+    try{
+      const uidSnap=await db.ref('adminConfig/adminUid').once('value');
+      const masterUid=uidSnap.val();
+      isAdmin=!!masterUid && u.uid===masterUid;
+    }catch(e){isAdmin=false;msg('loginStatus','Admin UID check failed: '+e.message)}
+  }else isAdmin=false;
+  if(u&&isAdmin){
+    $('login').classList.add('hidden');$('panel').classList.remove('hidden');$('logout').classList.remove('hidden');
+    msg('adminEmail',u.email||u.uid);loadSettings();loadPresets();loadHistory();
+  }else{
+    $('panel').classList.add('hidden');$('login').classList.remove('hidden');$('logout').classList.add('hidden');
+    if(u){msg('loginStatus','This account is not the configured master admin.');await auth.signOut()}
+  }
+});
+$('loginBtn').onclick=async()=>{try{await auth.signInWithEmailAndPassword($('email').value.trim(),$('password').value);msg('loginStatus','Signed in. Checking admin access…')}catch(e){msg('loginStatus',e.message)}};
+$('logout').onclick=()=>auth.signOut();
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));
+ document.querySelectorAll('.page').forEach(x=>x.classList.toggle('hidden',x.id!==b.dataset.tab));
+ if(b.dataset.tab==='history')loadHistory();
+});
+async function loadSettings(){
+ try{
+  const s=await db.ref('voice_admin/config').once('value'),x=s.val()||{};
+  $('appName').value=x.appName||'Voxora AI';$('maxChars').value=x.maxChars||12000;
+  $('appEnabled').checked=x.enabled!==false;$('adamEnabled').checked=x.adamEnabled!==false;
+  $('deviceEnabled').checked=x.deviceEnabled!==false;$('sttEnabled').checked=x.sttEnabled!==false;
+  $('announcement').value=x.announcement||'';
+ }catch(e){msg('settingsStatus','Could not load settings: '+e.message)}
+}
+$('saveSettings').onclick=async()=>{
+ try{
+  const n=Math.max(500,Math.min(12000,Number($('maxChars').value)||12000));
+  await db.ref('voice_admin/config').update({appName:$('appName').value.trim()||'Voxora AI',maxChars:n,
+   enabled:$('appEnabled').checked,adamEnabled:$('adamEnabled').checked,deviceEnabled:$('deviceEnabled').checked,
+   sttEnabled:$('sttEnabled').checked,updatedAt:firebase.database.ServerValue.TIMESTAMP,updatedBy:auth.currentUser.uid});
+  msg('settingsStatus','Settings saved. Refresh the user app to apply.');
+ }catch(e){msg('settingsStatus','Save failed: '+e.message)}
+};
+function loadPresets(){
+ db.ref('voice_presets').on('value',snap=>{
+  $('presetRows').innerHTML='';
+  snap.forEach(d=>{
+   const x=d.val()||{},tr=document.createElement('tr');
+   tr.innerHTML=`<td>${safe(d.key)}</td><td>${safe(x.name)}</td><td>${Number(x.rate)||1}</td><td>${Number(x.pitch)||1}</td><td>${safe(x.style||'normal')}</td><td><button class="btn secondary" data-edit="${safe(d.key)}">Edit</button> <button class="btn danger" data-del="${safe(d.key)}">Delete</button></td>`;
+   $('presetRows').appendChild(tr);
+  });
+  $('presetRows').querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>editPreset(b.dataset.edit));
+  $('presetRows').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>deletePreset(b.dataset.del));
+ },e=>msg('presetStatus','Preset access error: '+e.message));
+}
+async function editPreset(id){
+ try{const s=await db.ref('voice_presets/'+id).once('value');if(!s.exists())return;const x=s.val();
+ $('presetKey').value=id;$('presetName').value=x.name||'';$('presetRate').value=x.rate||1;
+ $('presetPitch').value=x.pitch||1;$('presetStyle').value=x.style||'normal';$('presetNote').value=x.note||''}
+ catch(e){msg('presetStatus',e.message)}
+}
+$('savePreset').onclick=async()=>{
+ const id=$('presetKey').value.trim().toLowerCase().replace(/[^a-z0-9_-]/g,'');
+ if(!id)return msg('presetStatus','Enter a preset key.');
+ try{
+  await db.ref('voice_presets/'+id).update({name:$('presetName').value.trim()||id,
+   rate:Math.max(.6,Math.min(1.5,Number($('presetRate').value)||1)),
+   pitch:Math.max(.6,Math.min(1.5,Number($('presetPitch').value)||1)),
+   style:$('presetStyle').value,note:$('presetNote').value.trim(),updatedAt:firebase.database.ServerValue.TIMESTAMP});
+  msg('presetStatus','Preset saved.');
+ }catch(e){msg('presetStatus','Save failed: '+e.message)}
+};
+async function deletePreset(id){
+ if(!confirm('Delete preset '+id+'?'))return;
+ try{await db.ref('voice_presets/'+id).remove()}catch(e){msg('presetStatus',e.message)}
+}
+async function loadHistory(){
+ try{
+  const s=await db.ref('voice_jobs').limitToLast(100).once('value'),rows=[];
+  s.forEach(d=>rows.push({key:d.key,...(d.val()||{})}));
+  rows.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+  $('jobCount').textContent=rows.length;$('historyRows').innerHTML='';
+  rows.forEach(x=>{
+   const date=x.createdAt?new Date(x.createdAt).toLocaleString():'—',tr=document.createElement('tr');
+   tr.innerHTML=`<td>${safe(date)}</td><td>${safe(x.email||x.uid||'')}</td><td>${safe(x.engine||'')}</td><td>${safe(x.text||'')}</td><td>${safe(x.status||'')}</td>`;
+   $('historyRows').appendChild(tr);
+  });
+ }catch(e){$('historyRows').innerHTML='<tr><td colspan="5">History load failed: '+safe(e.message)+'</td></tr>'}
+}
+$('refreshHistory').onclick=loadHistory;
+$('saveNotice').onclick=async()=>{
+ try{await db.ref('voice_admin/config').update({announcement:$('announcement').value.trim(),updatedAt:firebase.database.ServerValue.TIMESTAMP});msg('noticeStatus','Announcement published.')}
+ catch(e){msg('noticeStatus',e.message)}
+};
+$('clearNotice').onclick=()=>{$('announcement').value='';$('saveNotice').click()};
+</script></body></html>
